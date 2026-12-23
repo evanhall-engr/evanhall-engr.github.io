@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop metal 3D printer | Evan Hall</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav><a href="/">Evan Hall</a><a href="/projects/">Projects</a><a href="/#contact">Contact</a></nav>
+<main>
+<h1>Desktop metal 3D printer</h1>
+<p>A proof of concept that prints copper using electricity instead of high-power lasers, at room temperature. Nicknamed nasir-mk-I.</p>
+<img class="hero" src="hero.jpg" alt="Copper build plate reflecting the printhead">
+<!-- Demo video: paste your YouTube iframe here -->
+<h2>How it works</h2>
+<p>A grid of copper wires acts as switchable pixels in a bath of copper sulfate. Switching a pixel on moves copper onto the plate above it, and the plate lifts as the part grows.</p>
+<h2>What I built</h2>
+<div class="grid">
+<figure><img src="machine.jpg" alt="The printer and its electronics" loading="lazy"><figcaption>The printer and its electronics</figcaption></figure>
+<figure><img src="tank.jpg" alt="Printhead in the electrolyte tank" loading="lazy"><figcaption>Printhead in the electrolyte tank</figcaption></figure>
+<figure><img src="printhead.jpg" alt="The 5×5 wire array under a microscope" loading="lazy"><figcaption>The 5×5 wire array under a microscope</figcaption></figure>
+<figure><img src="boards.jpg" alt="Hand-soldered boards and control box" loading="lazy"><figcaption>Hand-soldered boards and control box</figcaption></figure>
+<figure><img src="led-test.jpg" alt="Testing the current path before plating" loading="lazy"><figcaption>Testing the current path before plating</figcaption></figure>
+<figure><img src="fea.jpg" alt="Stress simulation of the carriage mount" loading="lazy"><figcaption>Stress simulation of the carriage mount</figcaption></figure>
+</div>
+<h2>Software</h2>
+<p>A live dashboard shows the active pixels, current, load-cell forces and estimated copper mass.</p>
+<figure><img src="dashboard.jpg" alt="Print dashboard" loading="lazy"><figcaption>Print dashboard</figcaption></figure>
+<h2>Results</h2>
+<p>The test object was a 16-layer spiral tower, with one pixel switched off each layer. It grew pillars of different heights, with rough branching tips and a thin film between them.</p>
+<div class="grid">
+<figure><img src="printing.jpg" alt="A test print running" loading="lazy"><figcaption>A test print running</figcaption></figure>
+<figure><img src="plate.jpg" alt="The build plate afterwards" loading="lazy"><figcaption>The build plate afterwards</figcaption></figure>
+<figure><img src="pillars.jpg" alt="Copper pillars under a microscope" loading="lazy"><figcaption>Copper pillars under a microscope</figcaption></figure>
+</div>
+<h2>What I’d change</h2>
+<p>The printhead comes first: a finer, hexagonally packed array, possibly made from bundled enameled wire, with tighter control of current and the gap to the plate.</p>
+</main>
+</body>
+</html>
