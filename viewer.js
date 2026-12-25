@@ -1,0 +1,169 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ==========================================
+// TWEAK THESE VALUES TO DIAL IN YOUR LOOK
+// ==========================================
+const SETTINGS = {
+  // Tone mapping options: THREE.AgXToneMapping, THREE.NeutralToneMapping, THREE.ACESFilmicToneMapping
+  toneMapping: THREE.AgXToneMapping,
+  exposure: 0.3,            // Overall brightness
+
+  // Lighting
+  ambientFill: 0.3,         // Soft all-around bounce light
+  keyLightIntensity: 4,     // Main top-front light for 3D depth/shading
+  backLightIntensity: 3,    // Subtle rim/back light so shadows aren't pitch black
+
+  // Contrast: Cast Shadows & CAD Edge Lines
+  shadowDarkness: 0.45,     // Cast shadow strength between parts (0.0 = off, 0.45 = crisp, 0.7 = dramatic)
+  edgeOpacity: 1,        // Darkness of part edges (0.0 = off, 0.2 = subtle, 0.4 = bold CAD look)
+  edgeAngleThreshold: 25,   // Degrees before drawing an edge line (higher = fewer lines on smooth curves)
+
+  // Material Surface Finish
+  roughness: 0.9,           // 0.2 = glossy plastic, 0.55 = satin/3D-print, 0.9 = chalky
+  metalness: 0,             // Keep low (0.0 - 0.2) for plastics/painted parts
+
+  // Color Adjustments
+  saturationBoost: 3,       // 1.0 = original Onshape saturation
+  brightnessScale: 1,       // 1.0 = original brightness
+};
+// ==========================================
+
+export function mount(el) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = SETTINGS.toneMapping;
+  renderer.toneMappingExposure = SETTINGS.exposure;
+  renderer.shadowMap.enabled = SETTINGS.shadowDarkness > 0;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = SETTINGS.ambientFill;
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, SETTINGS.keyLightIntensity);
+  keyLight.position.set(5, 10, 7);
+  keyLight.castShadow = SETTINGS.shadowDarkness > 0;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.02;
+  keyLight.shadow.intensity = SETTINGS.shadowDarkness;
+  scene.add(keyLight);
+
+  const backLight = new THREE.DirectionalLight(0xffffff, SETTINGS.backLightIntensity);
+  backLight.position.set(-5, -2, -5);
+  scene.add(backLight);
+
+  const camera = new THREE.PerspectiveCamera(35, 1.6, 0.01, 1000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  const label = document.createElement('label');
+  label.innerHTML = 'Explode <input type="range" min="0" max="1" step="0.01" value="0">';
+  el.append(renderer.domElement, label);
+
+  new ResizeObserver(() => {
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }).observe(el);
+
+  new GLTFLoader().load(el.dataset.src, gltf => {
+    const model = gltf.scene;
+    const updatedMaterials = new Set();
+    const edgeMaterial = new THREE.LineBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: SETTINGS.edgeOpacity
+    });
+
+    model.traverse(child => {
+      if (child.isMesh && child.material) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+
+        // Add subtle CAD edge outlines
+        if (SETTINGS.edgeOpacity > 0 && child.geometry) {
+          const edges = new THREE.EdgesGeometry(child.geometry, SETTINGS.edgeAngleThreshold);
+          const line = new THREE.LineSegments(edges, edgeMaterial);
+          child.add(line);
+        }
+
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of materials) {
+          if (updatedMaterials.has(mat)) continue;
+          updatedMaterials.add(mat);
+
+          mat.roughness = SETTINGS.roughness;
+          mat.metalness = SETTINGS.metalness;
+
+          if (mat.color) {
+            const hsl = {};
+            mat.color.getHSL(hsl);
+            mat.color.setHSL(
+              hsl.h,
+              Math.min(hsl.s * SETTINGS.saturationBoost, 1.0),
+              Math.min(hsl.l * SETTINGS.brightnessScale, 1.0)
+            );
+          }
+        }
+      }
+    });
+
+    scene.add(model);
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
+
+    // Fit shadow camera bounds tightly around the model so shadows are sharp at any CAD scale
+    keyLight.position.copy(center).add(new THREE.Vector3(5, 10, 7).normalize().multiplyScalar(size * 2));
+    keyLight.target.position.copy(center);
+    scene.add(keyLight.target);
+
+    const d = size * 0.8;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.camera.near = size * 0.1;
+    keyLight.shadow.camera.far = size * 5;
+    keyLight.shadow.camera.updateProjectionMatrix();
+
+    camera.position.set(1, 0.7, 1).normalize().multiplyScalar(size * 1.8).add(center);
+    camera.near = size / 100;
+    camera.far = size * 100;
+    camera.updateProjectionMatrix();
+    controls.target.copy(center);
+    controls.update();
+
+    let root = model;
+    while (root.children.length === 1 && root.children[0].children.length) root = root.children[0];
+    const parts = root.children.map(node => ({
+      node,
+      home: node.getWorldPosition(new THREE.Vector3()),
+      dir: new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()).sub(center)
+    }));
+
+    // A model with its own animation plays that; otherwise parts move out from the centre
+    const clip = gltf.animations[0], mixer = new THREE.AnimationMixer(model);
+    if (clip) mixer.clipAction(clip).play();
+    label.querySelector('input').oninput = e => {
+      const v = Number(e.target.value);
+      if (clip) return mixer.setTime(v * clip.duration * 0.999);
+      for (const p of parts)
+        p.node.position.copy(p.node.parent.worldToLocal(p.home.clone().addScaledVector(p.dir, v * 1.5)));
+    };
+  }, undefined, () => el.textContent = 'Could not load ' + el.dataset.src);
+
+  renderer.setAnimationLoop(() => {
+    if (!el.isConnected) {
+      renderer.setAnimationLoop(null);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      return;
+    }
+    renderer.render(scene, camera);
+  });
+}
