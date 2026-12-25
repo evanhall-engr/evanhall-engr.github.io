@@ -61,7 +61,6 @@ export function mount(el) {
   const label = document.createElement('label');
   label.innerHTML = 'Explode <input type="range" min="0" max="1" step="0.01" value="0">';
   el.append(renderer.domElement, label);
-
   new ResizeObserver(() => {
     const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
     if (!w || !h) return;
@@ -145,7 +144,6 @@ export function mount(el) {
       home: node.getWorldPosition(new THREE.Vector3()),
       dir: new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()).sub(center)
     }));
-
     // A model with its own animation plays that; otherwise parts move out from the centre
     const clip = gltf.animations[0], mixer = new THREE.AnimationMixer(model);
     if (clip) mixer.clipAction(clip).play();
