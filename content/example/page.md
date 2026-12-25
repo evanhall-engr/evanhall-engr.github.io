@@ -33,4 +33,4 @@ A highlighted note.
 
 Drag to rotate, scroll to zoom, slide to explode.
 
-@model nasir.glb
+@model Nasir.glb
