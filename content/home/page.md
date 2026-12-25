@@ -12,5 +12,6 @@ example
 :::
 
 ## Contact
+evanhall-engr@gmail.com
 
-Email and LinkedIn coming soon.
+www.linkedin.com/in/evanhall-engr/
