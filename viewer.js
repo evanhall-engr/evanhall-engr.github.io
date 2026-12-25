@@ -6,8 +6,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export function mount(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.85;
+
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.5;
+
   const camera = new THREE.PerspectiveCamera(35, 1.6, 0.01, 1000);
   const controls = new OrbitControls(camera, renderer.domElement);
   const label = document.createElement('label');
@@ -23,6 +28,13 @@ export function mount(el) {
 
   new GLTFLoader().load(el.dataset.src, gltf => {
     const model = gltf.scene;
+    model.traverse(child => {
+      if (child.isMesh && child.material) {
+        child.material.roughness = Math.max(child.material.roughness, 0.55);
+        child.material.metalness = Math.min(child.material.metalness, 0.2);
+        child.material.envMapIntensity = 0.5;
+      }
+    });
     scene.add(model);
     scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
