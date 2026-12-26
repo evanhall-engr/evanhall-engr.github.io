@@ -1,9 +1,9 @@
 ---
-title: kjhdflaskjdfhsldkfjhExample project
-summary: Every layout option in one page.
+title: Desktop metal 3D printer
+summary: Passion project over my gap year.
 thumbnail: photo.jpg
 ---
-# Example project
+# Desktop metal 3D printer
 
 ![This caption comes from the brackets](photo.jpg "width=45% right")
 
