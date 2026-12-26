@@ -1,5 +1,5 @@
 ---
-title: Example project
+title: kjhdflaskjdfhsldkfjhExample project
 summary: Every layout option in one page.
 thumbnail: photo.jpg
 ---
