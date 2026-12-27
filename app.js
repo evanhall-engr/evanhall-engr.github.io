@@ -20,7 +20,7 @@ function render(md) {
   const flush = () => { out.push(marked.parse(plain.join('\n'))); plain = []; };
   for (let i = 0; i < lines.length; i++) {
     const block = lines[i].match(/^:::\s*([\w -]+)/);
-    const tag = lines[i].match(/^@(youtube|model)\s+(\S+)/);
+    const tag = lines[i].match(/^@(youtube|model|clip)\s+(\S+)/);
     if (block) {
       flush();
       const inner = [];
@@ -39,6 +39,7 @@ function render(md) {
     } else if (tag) {
       flush();
       if (tag[1] === 'model') out.push(`<div class="viewer" data-src="${tag[2]}"></div>`);
+      else if (tag[1] === 'clip') out.push(`<video class="clip" src="${tag[2]}" autoplay muted loop playsinline controls></video>`);
       else {
         const id = tag[2].match(/([\w-]{11})(?:[?&][^/]*)?$/)?.[1];
         out.push(`<iframe class="video" src="https://www.youtube.com/embed/${id}" title="Video" allowfullscreen></iframe>`);
@@ -87,6 +88,7 @@ async function show() {
     document.title = meta.title || name;
     main.replaceChildren(prepare(render(body), `content/${name}/`));
     scrollTo(0, 0);
+    main.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
     for (const grid of main.querySelectorAll('[data-cards]'))
       for (const slug of grid.dataset.cards.split(',')) {
         const a = grid.appendChild(document.createElement('a'));

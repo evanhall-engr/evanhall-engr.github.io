@@ -35,6 +35,8 @@ Adding a second, offset layer cut the gap from an ideal circle **from 1.99 mm to
 
 The rollers are TPU with a fuzzy-skin texture for grip. The thin shells are PLA with 80% infill and five walls.
 
+@model omniwheel.glb
+
 ## Mechanical design
 
 The flat chassis has a forked rear for the omniwheel and captive nut pockets. The motor mounts are separate parts, so their layer lines resist splitting, and use heat-set inserts where nuts would not fit.

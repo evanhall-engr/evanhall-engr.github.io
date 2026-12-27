@@ -34,6 +34,16 @@ const DEFAULTS = {
 
 // Per-model changes: list only the values that differ from DEFAULTS
 const OVERRIDES = {
+  'nasirmk1.glb': {
+    followFasteners: true,   // screws and washers travel with the nearest part
+    explode: {
+      'Tank': [0, -0.5, 0], 'CuSO4': [0, -0.27, 0], 'Printhead': [0, 0, 0], 'Part': [0, 0, 0],
+      '22.5mm Motor Mount': [0, -0.3, 0], 'Stepper': [0, -0.12, 0], 'coupling': [0, 0.03, 0],
+      'Lead Screw': [0, 0.34, 0], 'T8 Nut': [0, 0.12, 0],
+      'Extrusion': [0, 0, -0.42], 'Linear Rail': [0, 0, -0.22], 'Carriage mount': [0, 0.08, 0.06],
+      'Loadcell': [0.14, 0.1, 0.17], 'Build Platform': [0, 0.08, 0.36]
+    }
+  },
   'hazbot.glb': {
     // Explode moves as [sideways, up, forward], in multiples of model size; sideways mirrors left and right
     explode: {
@@ -172,8 +182,16 @@ export function mount(el) {
         const [x, y, z] = custom[1];
         dir.set(middle.x < center.x ? -x : x, y, z).multiplyScalar(size / 1.5);
       }
-      return { node, home: node.getWorldPosition(new THREE.Vector3()), dir };
+      const fastener = /hexsocket|washer/.test(clean(node.name));
+      return { node, middle, fastener, home: node.getWorldPosition(new THREE.Vector3()), dir };
     });
+    if (SETTINGS.followFasteners) {
+      const solids = parts.filter(p => !p.fastener);
+      for (const p of parts.filter(p => p.fastener)) {
+        const near = solids.reduce((a, b) => p.middle.distanceTo(b.middle) < p.middle.distanceTo(a.middle) ? b : a);
+        p.dir.copy(near.dir).z += size * 0.05;
+      }
+    }
     // A model with its own animation plays that; otherwise parts move out from the centre
     const clips = gltf.animations, mixer = new THREE.AnimationMixer(model);
     clips.forEach(c => mixer.clipAction(c).play());
