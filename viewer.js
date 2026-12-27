@@ -40,8 +40,8 @@ const OVERRIDES = {
       'Tank': [0, -0.5, 0], 'CuSO4': [0, -0.27, 0], 'Printhead': [0, 0, 0], 'Part': [0, 0, 0],
       '22.5mm Motor Mount': [0, -0.3, 0], 'Stepper': [0, -0.12, 0], 'coupling': [0, 0.03, 0],
       'Lead Screw': [0, 0.34, 0], 'T8 Nut': [0, 0.12, 0],
-      'Extrusion': [0, 0, -0.42], 'Linear Rail': [0, 0, -0.22], 'Carriage mount': [0, 0.08, 0.06],
-      'Loadcell': [0.14, 0.1, 0.17], 'Build Platform': [0, 0.08, 0.36]
+      'Extrusion': [0, 0, -0.42], 'Linear Rail': [0, 0, -0.22], 'Carriage mount': [0, 0, 0.08],
+      'Loadcell': [0, 0, 0.17], 'Build Platform': [0, 0, 0.36]
     }
   },
   'hazbot.glb': {
@@ -54,7 +54,14 @@ const OVERRIDES = {
       'MotorWheelAssem': [0.35, 0, 0], 'Motor Mount': [0.18, 0, 0], 'LED 5mm-6': [0.15, 0, 0.15], 'LED 5mm-7': [0.15, 0, 0.15],
       'OMNIWHEEL': [0, 0, -0.3], 'NewBatteryBracket': [0, -0.4, 0], 'NewBattery-1': [0, -0.22, 0]
     }, exposure: 0.2, saturationBoost: 1, roughness: 0.4, edgeOpacity: 1 },
-  'omniwheel.glb': { exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
+  'omniwheel.glb': {
+    exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4,
+    mirrorAxis: 'y',   // the two roller layers move opposite ways along the axle
+    explode: {
+      'DBL_OMNIWHEEL-1': [0, 0, 0], 'Omniwheel Wheel': [0, 0.22, 0], 'Part2': [0, 0.22, 0],
+      '92125A': [0, -0.42, 0], '91828A': [0, 0.42, 0], 'Warsher': [0, 0.34, 0], 'Dowel': [0, 0.65, 0]
+    }
+  },
 };
 
 export function mount(el) {
@@ -180,16 +187,39 @@ export function mount(el) {
       const custom = Object.entries(SETTINGS.explode || {}).find(([name]) => clean(node.name).includes(clean(name)));
       if (custom) {
         const [x, y, z] = custom[1];
-        dir.set(middle.x < center.x ? -x : x, y, z).multiplyScalar(size / 1.5);
+        dir.set(x, y, z).multiplyScalar(size / 1.5);
+        const side = SETTINGS.mirrorAxis || 'x';
+        if (middle[side] < center[side]) dir[side] *= -1;
       }
       const fastener = /hexsocket|washer/.test(clean(node.name));
       return { node, middle, fastener, home: node.getWorldPosition(new THREE.Vector3()), dir };
     });
     if (SETTINGS.followFasteners) {
-      const solids = parts.filter(p => !p.fastener);
+      const solids = parts.filter(p => !p.fastener).map(p => ({ ...p, box: new THREE.Box3().setFromObject(p.node) }));
+      const volume = box => { const d = box.getSize(new THREE.Vector3()); return d.x * d.y * d.z; };
       for (const p of parts.filter(p => p.fastener)) {
-        const near = solids.reduce((a, b) => p.middle.distanceTo(b.middle) < p.middle.distanceTo(a.middle) ? b : a);
-        p.dir.copy(near.dir).z += size * 0.05;
+        // The axis is the one whose two cross-section sizes match best
+        const d = new THREE.Box3().setFromObject(p.node).getSize(new THREE.Vector3());
+        const gap = { x: Math.abs(d.y - d.z), y: Math.abs(d.x - d.z), z: Math.abs(d.x - d.y) };
+        const axis = ['x', 'y', 'z'].reduce((a, b) => gap[b] < gap[a] ? b : a);
+        // The head is the wider end
+        const wide = [0, 0], v = new THREE.Vector3();
+        p.node.traverse(o => {
+          if (!o.isMesh) return;
+          const pos = o.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(p.middle);
+            const end = v[axis] > 0 ? 1 : 0;
+            v[axis] = 0;
+            wide[end] = Math.max(wide[end], v.length());
+          }
+        });
+        const score = q => q.box.distanceToPoint(p.middle);
+        const near = solids.reduce((a, b) =>
+          score(b) < score(a) || (score(b) === score(a) && volume(b.box) < volume(a.box)) ? b : a);
+        let head = Math.sign(wide[1] - wide[0]);
+        if (Math.abs(wide[1] - wide[0]) < 0.05 * Math.max(...wide)) head = Math.sign(p.middle[axis] - near.middle[axis]) || 1;
+        p.dir.set(0, 0, 0)[axis] = near.dir[axis] + head * size * 0.09;
       }
     }
     // A model with its own animation plays that; otherwise parts move out from the centre
