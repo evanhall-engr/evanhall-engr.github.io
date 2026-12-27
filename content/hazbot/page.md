@@ -1,0 +1,63 @@
+---
+title: HAZBot
+summary: Autonomous hazard robot. Team score of 129/135, highest of the freshman class.
+thumbnail: thumb.jpg
+---
+# HAZBot: autonomous hazard-course robot
+
+Our ENGR 112 team scored **129/135, the highest in the freshman class**, and our instructor asked to keep the robot for display in the engineering building.
+
+**My role:** mechanical design, SolidWorks modeling, wiring and assembly. Teammates contributed to the code.
+
+<!-- Video: replace this comment with a line containing @youtube and your link -->
+
+![The finished robot](built.jpg "width=50% center")
+
+## The challenge
+
+Without an IMU, the robot had to follow a set course: turn at an obstacle, speed up through a high-temperature zone, detect a gas source, back out and reach the finish, signaling turns and status with LEDs and a buzzer.
+
+## Omniwheel iteration
+
+A passive rear omniwheel let the robot turn in place. My first version had one layer of eight rollers. The large gaps made the axle bounce, and the vibration sometimes loosened wires or disturbed the ultrasonic sensor.
+
+Adding a second, offset layer cut the gap from an ideal circle **from 1.99 mm to 0.01 mm in CAD**, and it rolled much more smoothly.
+
+:::columns
+![Version 1](wheel-v1.jpg)
+![1.99 mm gap](gap-v1.jpg)
++++
+![Version 2 (final)](wheel-v2.jpg)
+![0.01 mm gap](gap-v2.jpg)
+:::
+
+![Four PLA shells, TPU rollers on 1 mm steel pins, M3 hardware](wheel-exploded.jpg)
+
+The rollers are TPU with a fuzzy-skin texture for grip. The thin shells are PLA with 80% infill and five walls.
+
+## Mechanical design
+
+The flat chassis has a forked rear for the omniwheel and captive nut pockets. The motor mounts are separate parts, so their layer lines resist splitting, and use heat-set inserts where nuts would not fit.
+
+:::gallery
+![Early CAD layout](early-cad.jpg)
+![Chassis underside](chassis.jpg)
+![Electronics layout](layout.jpg)
+![Motor mount](motor-mount.jpg)
+![Final assembly](render.jpg)
+![Shell removed](render-open.jpg)
+![Exploded view](exploded.jpg)
+:::
+
+@model hazbot.glb
+
+## Wiring and testing
+
+I tested every component on a breadboard first, then replaced the jumpers with 24 AWG wires cut to length, which made it more reliable, compact and serviceable. With no IMU, each turn got its own trim value, tuned on the course.
+
+:::gallery
+![First breadboard test](breadboard.jpg)
+![Final wiring](wiring.jpg)
+![Obstacle detection](obstacle.jpg)
+![Heat zone](heat.jpg)
+:::
