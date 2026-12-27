@@ -13,12 +13,6 @@ A proof of concept that prints copper with electricity instead of high-power las
 
 A grid of copper wires acts as switchable pixels in an acid-free copper sulfate solution. Switching a pixel on moves copper onto the plate above it, and the plate lifts as the part grows.
 
-## 3D model
-
-Drag to rotate, scroll to zoom, slide to explode.
-
-@model nasirmk1.glb
-
 ## What I built
 
 - **Motion:** a Z axis on 2020 extrusion with a NEMA17 motor, leadscrew and linear rail, moving in 10 µm steps.
@@ -32,6 +26,22 @@ Drag to rotate, scroll to zoom, slide to explode.
 ![Boards and control box](boards.jpg)
 ![Stress simulation of the carriage mount](fea.jpg)
 :::
+
+## Build plate hot-swap clamp mechanism
+@youtube https://youtu.be/pAH3mhBHFf8
+
+## Z-axis demo, CAD and real life:
+:::columns
+@youtube https://youtube.com/shorts/MLZlj7jDEjo
++++
+@youtube https://youtube.com/shorts/Cb7gjyzPQKE
+:::
+
+## 3D model
+
+Drag to rotate, scroll to zoom, slide to explode.
+
+@model nasirmk1.glb
 
 ## Software
 
