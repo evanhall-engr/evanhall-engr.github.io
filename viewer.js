@@ -37,11 +37,11 @@ const OVERRIDES = {
   'nasirmk1.glb': {
     followFasteners: true,   // screws and washers travel with the nearest part
     explode: {
-      'Tank': [0, -0.5, 0], 'CuSO4': [0, -0.27, 0], 'Printhead': [0, 0, 0], 'Part': [0, 0, 0],
-      '22.5mm Motor Mount': [0, -0.3, 0], 'Stepper': [0, -0.12, 0], 'coupling': [0, 0.03, 0],
-      'Lead Screw': [0, 0.34, 0], 'T8 Nut': [0, 0.12, 0],
-      'Extrusion': [0, 0, -0.42], 'Linear Rail': [0, 0, -0.22], 'Carriage mount': [0, 0, 0.08],
-      'Loadcell': [0, 0, 0.17], 'Build Platform': [0, 0, 0.36]
+      'Tank': [0, -0.3, 0], 'CuSO4': [0, -0.18, 0], 'Printhead': [0, 0, 0], 'Part': [0, 0, 0],
+      '22.5mm Motor Mount': [0, 0.0, 0], 'Stepper': [0, -0.2, 0], 'coupling': [0, 0.0, 0],
+      'Lead Screw': [0, 0.2, 0], 'T8 Nut': [0, -0.07, 0],
+      'Extrusion': [0, 0, -0.3], 'Linear Rail': [0, 0, -0.22], 'Carriage mount': [0, 0, 0.0],
+      'Loadcell': [0, -0.03, 0.0], 'Build Platform': [0, -0.06, 0.0]
     }
   },
   'hazbot.glb': {
@@ -55,11 +55,11 @@ const OVERRIDES = {
       'OMNIWHEEL': [0, 0, -0.3], 'NewBatteryBracket': [0, -0.4, 0], 'NewBattery-1': [0, -0.22, 0]
     }, exposure: 0.2, saturationBoost: 1, roughness: 0.4, edgeOpacity: 1 },
   'omniwheel.glb': {
-    exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4,
+    exposure: 0.2, saturationBoost: 1, roughness: 0.4, edgeOpacity: 1,
     mirrorAxis: 'y',   // the two roller layers move opposite ways along the axle
     explode: {
       'DBL_OMNIWHEEL-1': [0, 0, 0], 'Omniwheel Wheel': [0, 0.22, 0], 'Part2': [0, 0.22, 0],
-      '92125A': [0, -0.42, 0], '91828A': [0, 0.42, 0], 'Warsher': [0, 0.34, 0], 'Dowel': [0, 0.65, 0]
+      '92125A': [0, -0.42, 0], '91828A': [0, 0.42, 0], 'Warsher': [0, 0.34, 0], 'Dowel': [0, 0.22, 0]
     }
   },
 };
