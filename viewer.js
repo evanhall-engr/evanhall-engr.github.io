@@ -34,7 +34,16 @@ const DEFAULTS = {
 
 // Per-model changes: list only the values that differ from DEFAULTS
 const OVERRIDES = {
-  'hazbot.glb': { exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
+  'hazbot.glb': {
+    // Explode moves as [sideways, up, forward], in multiples of model size; sideways mirrors left and right
+    explode: {
+      'SHELL': [0, 0.58, 0], 'Environmental': [0, 0.36, 0], 'Breadboard Bracket': [0, 0.26, 0],
+      'LED 5mm-1': [0, 0.31, 0], 'LED 5mm-4': [0, 0.31, 0], 'LED 5mm-5': [0, 0.31, 0],
+      'Motor Driver': [0, 0.2, 0], 'arduino': [0, 0.14, 0], 'Half-Size': [0, 0.08, 0], 'BASE PRINT': [0, 0, 0],
+      'HC-SR04': [0, 0.1, 0.25], 'Sensor Glasses': [0, 0.1, 0.4],
+      'MotorWheelAssem': [0.35, 0, 0], 'Motor Mount': [0.18, 0, 0], 'LED 5mm-6': [0.15, 0, 0.15], 'LED 5mm-7': [0.15, 0, 0.15],
+      'OMNIWHEEL': [0, 0, -0.3], 'NewBatteryBracket': [0, -0.4, 0], 'NewBattery-1': [0, -0.22, 0]
+    }, exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
   'omniwheel.glb': { exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
 };
 
@@ -154,11 +163,17 @@ export function mount(el) {
     });
     let root = model;
     while (solid(root).length === 1 && solid(solid(root)[0]).length) root = solid(root)[0];
-    const parts = solid(root).map(node => ({
-      node,
-      home: node.getWorldPosition(new THREE.Vector3()),
-      dir: new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()).sub(center)
-    }));
+    const clean = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const parts = solid(root).map(node => {
+      const middle = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3());
+      const dir = middle.clone().sub(center);
+      const custom = Object.entries(SETTINGS.explode || {}).find(([name]) => clean(node.name).includes(clean(name)));
+      if (custom) {
+        const [x, y, z] = custom[1];
+        dir.set(middle.x < center.x ? -x : x, y, z).multiplyScalar(size / 1.5);
+      }
+      return { node, home: node.getWorldPosition(new THREE.Vector3()), dir };
+    });
     // A model with its own animation plays that; otherwise parts move out from the centre
     const clips = gltf.animations, mixer = new THREE.AnimationMixer(model);
     clips.forEach(c => mixer.clipAction(c).play());
