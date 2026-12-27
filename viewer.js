@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ==========================================
 // TWEAK THESE VALUES TO DIAL IN YOUR LOOK
 // ==========================================
-const SETTINGS = {
+const DEFAULTS = {
   // Tone mapping options: THREE.AgXToneMapping, THREE.NeutralToneMapping, THREE.ACESFilmicToneMapping
   toneMapping: THREE.AgXToneMapping,
   exposure: 0.3,            // Overall brightness
@@ -31,7 +32,14 @@ const SETTINGS = {
 };
 // ==========================================
 
+// Per-model changes: list only the values that differ from DEFAULTS
+const OVERRIDES = {
+  'hazbot.glb': { exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
+  'omniwheel.glb': { exposure: 0.8, saturationBoost: 1, roughness: 0.6, edgeOpacity: 0.4 },
+};
+
 export function mount(el) {
+  const SETTINGS = { ...DEFAULTS, ...OVERRIDES[el.dataset.src.split('/').pop()] };
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = SETTINGS.toneMapping;
@@ -69,7 +77,8 @@ export function mount(el) {
     camera.updateProjectionMatrix();
   }).observe(el);
 
-  new GLTFLoader().load(el.dataset.src, gltf => {
+  const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+  new GLTFLoader().setDRACOLoader(draco).load(el.dataset.src, gltf => {
     const model = gltf.scene;
     const updatedMaterials = new Set();
     const edgeMaterial = new THREE.LineBasicMaterial({
@@ -137,19 +146,26 @@ export function mount(el) {
     controls.target.copy(center);
     controls.update();
 
+    // Only children that contain geometry count (SolidWorks also exports a camera)
+    const solid = node => node.children.filter(child => {
+      let found = false;
+      child.traverse(o => { if (o.isMesh) found = true; });
+      return found;
+    });
     let root = model;
-    while (root.children.length === 1 && root.children[0].children.length) root = root.children[0];
-    const parts = root.children.map(node => ({
+    while (solid(root).length === 1 && solid(solid(root)[0]).length) root = solid(root)[0];
+    const parts = solid(root).map(node => ({
       node,
       home: node.getWorldPosition(new THREE.Vector3()),
       dir: new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()).sub(center)
     }));
     // A model with its own animation plays that; otherwise parts move out from the centre
-    const clip = gltf.animations[0], mixer = new THREE.AnimationMixer(model);
-    if (clip) mixer.clipAction(clip).play();
+    const clips = gltf.animations, mixer = new THREE.AnimationMixer(model);
+    clips.forEach(c => mixer.clipAction(c).play());
+    const duration = Math.max(0, ...clips.map(c => c.duration));
     label.querySelector('input').oninput = e => {
       const v = Number(e.target.value);
-      if (clip) return mixer.setTime(v * clip.duration * 0.999);
+      if (duration) return mixer.setTime(v * duration * 0.999);
       for (const p of parts)
         p.node.position.copy(p.node.parent.worldToLocal(p.home.clone().addScaledVector(p.dir, v * 1.5)));
     };
