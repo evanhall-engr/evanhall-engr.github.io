@@ -56,10 +56,12 @@ const OVERRIDES = {
     }, exposure: 0.2, saturationBoost: 1, roughness: 0.4, edgeOpacity: 1 },
   'omniwheel.glb': {
     exposure: 0.2, saturationBoost: 1, roughness: 0.4, edgeOpacity: 1,
-    mirrorAxis: 'y',   // the two roller layers move opposite ways along the axle
+    mirrorAxis: 'y',        // y is the main axle; positive values spread away from the middle
+    flatten: ['SUBASS'],    // move the parts inside this subassembly individually
     explode: {
-      'DBL_OMNIWHEEL-1': [0, 0, 0], 'Omniwheel Wheel': [0, 0.22, 0], 'Part2': [0, 0.22, 0],
-      '92125A': [0, -0.42, 0], '91828A': [0, 0.42, 0], 'Warsher': [0, 0.34, 0], 'Dowel': [0, 0.22, 0]
+      'OmniTire q1': [0, 0.28, 0], 'OmniTire q2': [0, 0.06, 0], 'OmniTire q3': [0, 0.06, 0], 'OmniTire q4': [0, 0.28, 0],
+      'Omniwheel Wheel': { radial: 0.25 }, 'Part2': { radial: 0.25 },   // miniwheels and their axles
+      '92125A': [0, -0.6, 0], '91828A': [0, 0.45, 0], 'Warsher': [0, 0.38, 0], 'Dowel': [0, 0.65, 0]
     }
   },
 };
@@ -181,11 +183,16 @@ export function mount(el) {
     let root = model;
     while (solid(root).length === 1 && solid(solid(root)[0]).length) root = solid(root)[0];
     const clean = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const parts = solid(root).map(node => {
+    const flat = solid(root).flatMap(node =>
+      (SETTINGS.flatten || []).some(name => clean(node.name).includes(clean(name))) ? solid(node) : [node]);
+    const parts = flat.map(node => {
       const middle = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3());
       const dir = middle.clone().sub(center);
       const custom = Object.entries(SETTINGS.explode || {}).find(([name]) => clean(node.name).includes(clean(name)));
-      if (custom) {
+      if (custom && custom[1].radial !== undefined) {
+        dir[SETTINGS.mirrorAxis || 'x'] = 0;   // straight out from the axle
+        dir.normalize().multiplyScalar(custom[1].radial * size / 1.5);
+      } else if (custom) {
         const [x, y, z] = custom[1];
         dir.set(x, y, z).multiplyScalar(size / 1.5);
         const side = SETTINGS.mirrorAxis || 'x';
