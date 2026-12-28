@@ -8,11 +8,8 @@ First-year engineering student at James Madison University, seeking a Summer 202
 :::links
 [Résumé](resume.pdf)
 [Email](mailto:evanhall.engr@gmail.com)
+[LinkedIn](https://www.linkedin.com/in/evanhall-engr/)
 :::
-
-<!-- Add inside the links block once you have the address:
-[LinkedIn](https://www.linkedin.com/in/YOUR-NAME)
--->
 
 ## Projects
 
