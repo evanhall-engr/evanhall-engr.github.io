@@ -49,7 +49,7 @@ The flat chassis has a forked rear for the omniwheel and captive nut pockets. Th
 ![Final assembly](render.jpg)
 ![Shell removed](render-open.jpg)
 ![Exploded view](exploded.jpg)
-![Assembly & installing threaded inserts ](heatsets.jpg)
+![Assembly & installing threaded inserts](heatsets.jpg)
 :::
 
 @model hazbot.glb
