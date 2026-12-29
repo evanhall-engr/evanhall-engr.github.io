@@ -95,7 +95,9 @@ async function show() {
         a.className = 'card';
         a.href = '#/' + slug;
         load(`content/${slug}/page.md`).then(({ meta }) => {
-          a.innerHTML = (meta.thumbnail ? `<img src="content/${slug}/${meta.thumbnail}" alt="">` : '')
+          const image = meta.thumbnail
+            ? `<img src="content/${slug}/${meta.thumbnail}" alt="" onerror="this.remove()">` : '';
+          a.innerHTML = `<div class="tile ${meta.fit || ''}">${image}</div>`
             + `<h3>${meta.title || slug}</h3><p>${meta.summary || ''}</p>`;
         }).catch(e => a.textContent = e.message);
       }

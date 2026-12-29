@@ -1,6 +1,6 @@
 ---
 title: Desktop metal 3D printer
-summary: Machine built from scratch capable of printing copper structures using electrochemistry
+summary: Electrochemical metal printer, built from scratch
 thumbnail: thumb.jpg
 ---
 # Desktop metal 3D printer

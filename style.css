@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --bg:#f7f7f9; --text:#1d1b24; --accent:#6b3fa0; --line:#d8d5e0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#17151d; --text:#eceaf2; --accent:#bd9ae8; --line:#37333f; } }
+:root { color-scheme:light; --bg:#faf7f2; --text:#211d29; --accent:#5b2e91; --copper:#a5521f; --line:#e4ddd2; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#1b1824; --text:#f1eef7; --accent:#c4a3f0; --copper:#e8975f; --line:#3a3548; }
 body { margin:0; background:var(--bg); color:var(--text); font:1.1rem/1.65 system-ui, sans-serif; }
 nav, main { max-width:60rem; margin:0 auto; padding:1rem 1.25rem; }
 nav { border-bottom:1px solid var(--line); }
@@ -27,3 +27,24 @@ figure.center { margin-inline:auto; }
 .links a { display: inline-block; margin-right: .75rem; padding: .4rem 1rem;
   border: 1px solid var(--accent); border-radius: 6px; text-decoration: none; }
 .clip { display:block; width:100%; max-height:75vh; border-radius:6px; }
+
+/* Redesign */
+body { font-family:'Source Sans 3', system-ui, sans-serif; font-size:1.2rem; }
+h1, h2, h3 { font-family:'Space Grotesk', system-ui, sans-serif; line-height:1.15; }
+h1 { font-size:clamp(2.6rem, 8vw, 4.5rem); margin:2rem 0 .5rem; }
+h2 { margin-top:3rem; }
+main { max-width:68rem; }
+nav { max-width:68rem; border:0; }
+#theme { position:absolute; top:1rem; right:1rem; width:2.5rem; height:2.5rem; border-radius:50%;
+  border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:1.3rem; cursor:pointer; z-index:1; }
+.grid[data-cards] { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:2rem 1.5rem; margin-top:2.5rem; }
+.tile { aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:linear-gradient(135deg, var(--accent), var(--copper)); transition:transform .2s; }
+.card .tile img { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; border-radius:0; }
+.card .tile.contain { background:#fff; }
+.card .tile.contain img { object-fit:contain; box-sizing:border-box; padding:12%; }
+.card:hover .tile, .card:focus-visible .tile { transform:translateY(-4px); }
+.card h3 { font-size:1.4rem; }
+@media (max-width:40rem) { .grid[data-cards] { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { .tile { transition:none; } }
+.masthead h1 { font-size:2rem; margin:1rem 0 0; }
+.masthead p { margin:.2rem 0; }

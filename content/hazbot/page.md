@@ -1,6 +1,6 @@
 ---
 title: HAZBot
-summary: Autonomous hazard robot. Team score of 129/135, highest of the freshman class.
+summary: Autonomous course robot · 129/135, top freshman score
 thumbnail: thumb.jpg
 ---
 # HAZBot: autonomous hazard-course robot
