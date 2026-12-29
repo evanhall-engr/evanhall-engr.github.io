@@ -50,6 +50,7 @@ The flat chassis has a forked rear for the omniwheel and captive nut pockets. Th
 ![Shell removed](render-open.jpg)
 ![Exploded view](exploded.jpg)
 ![Assembly & installing threaded inserts](heatsets.jpg)
+![Hazbot course track] (hazbot-track.jpg)
 :::
 
 @model hazbot.glb
@@ -57,6 +58,12 @@ The flat chassis has a forked rear for the omniwheel and captive nut pockets. Th
 ## Wiring and testing
 
 I tested every component on a breadboard first, then replaced the jumpers with 24 AWG wires cut to length, which made it more reliable, compact and serviceable. With no IMU, each turn got its own trim value, tuned on the course.
+
+:::columns
+@youtube https://youtube.com/shorts/pGYZ82OpljQ
++++
+@youtube https://youtube.com/shorts/UIZW53GtJSM
+:::
 
 :::gallery
 ![First breadboard test](breadboard.jpg)
