@@ -3,7 +3,7 @@ title: HAZBot
 summary: Autonomous course robot · 129/135, top freshman score
 thumbnail: thumb.jpg
 ---
-## HAZBot: autonomous hazard-course robot
+# HAZBot: autonomous hazard-course robot
 
 **My role:** mechanical design, SolidWorks modeling, wiring and assembly.
 
@@ -11,7 +11,7 @@ thumbnail: thumb.jpg
 
 ![The finished robot](built.jpg "width=50% center")
 
-## The challenge
+# The challenge
 
 Without an IMU, the robot had to follow a set course: turn at an obstacle, speed up through a high-temperature zone, detect a gas source, back out and reach the finish, signaling turns and status with LEDs and a buzzer.
 

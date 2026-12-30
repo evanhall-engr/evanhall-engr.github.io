@@ -3,7 +3,7 @@ title: Desktop metal 3D printer
 summary: Electrochemical metal printer, built from scratch
 thumbnail: thumb.jpg
 ---
-## Desktop metal 3D printer
+# Desktop metal 3D printer
 
 A proof of concept metal printer that prints copper with electricity instead of high-power lasers, at room temperature. I built it from scratch over about eight months of my gap year, teaching myself the mechanics, electronics and software. Nicknamed nasir-mk-I after the infamous Sumerian copper merchant Ea-nāṣir.
 
@@ -37,7 +37,7 @@ A grid of copper wires acts as switchable pixels in an acid-free copper sulfate 
 @youtube https://youtube.com/shorts/Cb7gjyzPQKE
 :::
 
-## 3D model
+# 3D model
 
 Drag to rotate, scroll to zoom, slide to explode.
 
