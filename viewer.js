@@ -8,7 +8,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 const LOOK = {
   skyLight: 0.55,     // even light from above (1.0 = full CAD colour)
   headLight: 0.55,    // light that follows the camera, so faces stay distinct
-  roughness: 0.8,     // matte, to avoid glare washing out dark parts
+  roughness: 0.6,     // matte, to avoid glare washing out dark parts
   edgeOpacity: 1,
   edgeAngle: 25,
 };

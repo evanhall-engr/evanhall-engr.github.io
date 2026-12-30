@@ -106,15 +106,18 @@ async function show() {
       const button = el.appendChild(document.createElement('button'));
       button.type = 'button';
       button.className = 'view3d';
-      button.textContent = 'View in 3D';
+      // Optional preview: "model.glb" uses "model-3d.jpg" from the same folder
+      const preview = el.dataset.src.replace(/\.gl(b|tf)$/i, '-3d.jpg');
+      button.innerHTML = `<img src="${preview}" alt="" loading="lazy" onerror="this.remove()"><span>View in 3D</span>`;
+      const label = button.querySelector('span');
       button.onclick = async () => {
         button.disabled = true;
-        button.textContent = 'Loading…';
+        label.textContent = 'Loading…';
         try {
           const { mount } = await import('./viewer.js');
           button.remove();
           mount(el);
-        } catch (e) { button.textContent = 'Could not load the 3D viewer'; }
+        } catch (e) { label.textContent = 'Could not load the 3D viewer'; }
       };
     }
   } catch (e) { if (mine === visit) main.textContent = e.message; }
