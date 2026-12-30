@@ -3,7 +3,7 @@
 body { margin:0; background:var(--bg); color:var(--text); font:1.1rem/1.65 system-ui, sans-serif; }
 nav, main { max-width:60rem; margin:0 auto; padding:1rem 1.25rem; }
 nav { border-bottom:1px solid var(--line); }
-nav a { margin-right:1.5rem; }
+nav a { margin-right:1.5rem; } 
 a { color:var(--accent); }
 img { max-width:100%; display:block; border-radius:6px; }
 h1, h2 { line-height:1.2; clear:both; }
@@ -14,7 +14,7 @@ figure.left { float:left; margin-right:1.5rem; }
 figure.right { float:right; margin-left:1.5rem; }
 figure.center { margin-inline:auto; }
 .center { text-align:center; }
-.columns, .grid, .gallery { display:grid; gap:1.25rem; align-items:start; }
+.columns, .grid, .gallery { display:grid; gap:1.25rem; align-items:self-end; }
 .columns { grid-template-columns:repeat(auto-fit, minmax(18rem, 1fr)); }
 .grid, .gallery { grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); }
 .note { border-left:4px solid var(--accent); padding-left:1rem; }
