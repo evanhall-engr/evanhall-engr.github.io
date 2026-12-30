@@ -46,6 +46,7 @@ const OVERRIDES = {
   },
   'hazbot.glb': {
     toneMapping: THREE.NeutralToneMapping,   // AgX washes out bright yellow
+    recolor: { 'dark grey satin': 0x080808 },   // tyres: material name -> colour
     // Explode moves as [sideways, up, forward], in multiples of model size; sideways mirrors left and right
     explode: {
       'SHELL': [0, 0.58, 0], 'Environmental': [0, 0.36, 0], 'Breadboard Bracket': [0, 0.26, 0],
@@ -148,6 +149,8 @@ export function mount(el) {
               Math.min(hsl.s * SETTINGS.saturationBoost, 1.0),
               Math.min(hsl.l * SETTINGS.brightnessScale, 1.0)
             );
+            const swap = Object.entries(SETTINGS.recolor || {}).find(([name]) => mat.name.includes(name));
+            if (swap) { mat.color.set(swap[1]); mat.roughness = 0.9; }
           }
         }
       }
