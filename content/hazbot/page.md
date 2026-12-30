@@ -61,9 +61,9 @@ The flat chassis has a forked rear for the omniwheel and captive nut pockets. Th
 I tested every component on a breadboard first, then replaced the jumpers with 24 AWG wires cut to length, which made it more reliable, compact and serviceable. With no IMU, each turn got its own trim value, tuned on the course.
 
 :::columns
-@youtube https://youtube.com/pGYZ82OpljQ
+@youtube https://youtube.com/pGYZ82OpljQ portrait
 +++
-@youtube https://youtube.com/UIZW53GtJSM
+@youtube https://youtube.com/UIZW53GtJSM portrait
 :::
 
 :::gallery

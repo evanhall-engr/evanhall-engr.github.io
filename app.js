@@ -20,7 +20,7 @@ function render(md) {
   const flush = () => { out.push(marked.parse(plain.join('\n'))); plain = []; };
   for (let i = 0; i < lines.length; i++) {
     const block = lines[i].match(/^:::\s*([\w -]+)/);
-    const tag = lines[i].match(/^@(youtube|model|clip)\s+(\S+)/);
+    const tag = lines[i].match(/^@(youtube|model|clip)\s+(\S+)(?:\s+(portrait))?/);
     if (block) {
       flush();
       const inner = [];
@@ -42,7 +42,7 @@ function render(md) {
       else if (tag[1] === 'clip') out.push(`<video class="clip" src="${tag[2]}" autoplay muted loop playsinline controls></video>`);
       else {
         const id = tag[2].match(/([\w-]{11})(?:[?&][^/]*)?$/)?.[1];
-        out.push(`<iframe class="video" src="https://www.youtube.com/embed/${id}" title="Video" allowfullscreen></iframe>`);
+        out.push(`<iframe class="video ${tag[3] || tag[2].includes('/shorts/') ? 'portrait' : ''}" src="https://www.youtube.com/embed/${id}" title="Video" allowfullscreen></iframe>`);
       }
     } else plain.push(lines[i]);
   }
@@ -101,10 +101,21 @@ async function show() {
             + `<h3>${meta.title || slug}</h3><p>${meta.summary || ''}</p>`;
         }).catch(e => a.textContent = e.message);
       }
-    const viewers = main.querySelectorAll('.viewer');
-    if (viewers.length) {
-      const { mount } = await import('./viewer.js');
-      viewers.forEach(mount);
+    // Nothing 3D is downloaded until the visitor asks for it
+    for (const el of main.querySelectorAll('.viewer')) {
+      const button = el.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.className = 'view3d';
+      button.textContent = 'View in 3D';
+      button.onclick = async () => {
+        button.disabled = true;
+        button.textContent = 'Loading…';
+        try {
+          const { mount } = await import('./viewer.js');
+          button.remove();
+          mount(el);
+        } catch (e) { button.textContent = 'Could not load the 3D viewer'; }
+      };
     }
   } catch (e) { if (mine === visit) main.textContent = e.message; }
 }

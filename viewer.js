@@ -45,6 +45,7 @@ const OVERRIDES = {
     }
   },
   'hazbot.glb': {
+    toneMapping: THREE.NeutralToneMapping,   // AgX washes out bright yellow
     // Explode moves as [sideways, up, forward], in multiples of model size; sideways mirrors left and right
     explode: {
       'SHELL': [0, 0.58, 0], 'Environmental': [0, 0.36, 0], 'Breadboard Bracket': [0, 0.26, 0],
@@ -94,6 +95,10 @@ export function mount(el) {
 
   const camera = new THREE.PerspectiveCamera(35, 1.6, 0.01, 1000);
   const controls = new OrbitControls(camera, renderer.domElement);
+  // The wheel scrolls the page until the visitor clicks inside the model
+  controls.enableZoom = false;
+  renderer.domElement.addEventListener('pointerdown', () => { controls.enableZoom = true; });
+  renderer.domElement.addEventListener('pointerleave', () => { controls.enableZoom = false; });
   const label = document.createElement('label');
   label.innerHTML = 'Explode <input type="range" min="0" max="1" step="0.01" value="0">';
   el.append(renderer.domElement, label);
