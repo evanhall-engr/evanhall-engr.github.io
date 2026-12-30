@@ -2,37 +2,18 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// ==========================================
-// TWEAK THESE VALUES TO DIAL IN YOUR LOOK
-// ==========================================
-const DEFAULTS = {
-  // Tone mapping options: THREE.AgXToneMapping, THREE.NeutralToneMapping, THREE.ACESFilmicToneMapping
-  toneMapping: THREE.AgXToneMapping,
-  exposure: 0.3,            // Overall brightness
-
-  // Lighting
-  ambientFill: 0.3,         // Soft all-around bounce light
-  keyLightIntensity: 4,     // Main top-front light for 3D depth/shading
-  backLightIntensity: 3,    // Subtle rim/back light so shadows aren't pitch black
-
-  // Contrast: Cast Shadows & CAD Edge Lines
-  shadowDarkness: 0.45,     // Cast shadow strength between parts (0.0 = off, 0.45 = crisp, 0.7 = dramatic)
-  edgeOpacity: 1,        // Darkness of part edges (0.0 = off, 0.2 = subtle, 0.4 = bold CAD look)
-  edgeAngleThreshold: 25,   // Degrees before drawing an edge line (higher = fewer lines on smooth curves)
-
-  // Material Surface Finish
-  roughness: 0.9,           // 0.2 = glossy plastic, 0.55 = satin/3D-print, 0.9 = chalky
-  metalness: 0,             // Keep low (0.0 - 0.2) for plastics/painted parts
-
-  // Color Adjustments
-  saturationBoost: 3,       // 1.0 = original Onshape saturation
-  brightnessScale: 1,       // 1.0 = original brightness
+// One look for every model. Colours are shown as picked in CAD: no tone mapping,
+// no saturation or exposure changes, and soft white lighting.
+const LOOK = {
+  skyLight: 0.55,     // even light from above (1.0 = full CAD colour)
+  headLight: 0.55,    // light that follows the camera, so faces stay distinct
+  roughness: 0.8,     // matte, to avoid glare washing out dark parts
+  edgeOpacity: 1,
+  edgeAngle: 25,
 };
-// ==========================================
 
-// Per-model changes: list only the values that differ from DEFAULTS
+// Per-model changes: list only the values that differ from LOOK
 const OVERRIDES = {
   'nasirmk1.glb': {
     followFasteners: true,   // screws and washers travel with the nearest part
@@ -45,8 +26,6 @@ const OVERRIDES = {
     }
   },
   'hazbot.glb': {
-    toneMapping: THREE.NeutralToneMapping,   // AgX washes out bright yellow
-    recolor: { 'dark grey satin': 0x080808 },   // tyres: material name -> colour
     // Explode moves as [sideways, up, forward], in multiples of model size; sideways mirrors left and right
     explode: {
       'SHELL': [0, 0.58, 0], 'Environmental': [0, 0.36, 0], 'Breadboard Bracket': [0, 0.26, 0],
@@ -55,9 +34,8 @@ const OVERRIDES = {
       'HC-SR04': [0, 0.1, 0.25], 'Sensor Glasses': [0, 0.1, 0.4],
       'MotorWheelAssem': [0.35, 0, 0], 'Motor Mount': [0.18, 0, 0], 'LED 5mm-6': [0.15, 0, 0.15], 'LED 5mm-7': [0.15, 0, 0.15],
       'OMNIWHEEL': [0, 0, -0.3], 'NewBatteryBracket': [0, -0.4, 0], 'NewBattery-1': [0, -0.22, 0]
-    }, exposure: 0.35, saturationBoost: 0.82, roughness: 0.4, edgeOpacity: 1 },
+    } },
   'omniwheel.glb': {
-    exposure: 0.3, saturationBoost: 1.2, roughness: 0.4, edgeOpacity: 1,
     mirrorAxis: 'y',        // y is the main axle; positive values spread away from the middle
     flatten: ['SUBASS'],    // move the parts inside this subassembly individually
     explode: {
@@ -69,32 +47,18 @@ const OVERRIDES = {
 };
 
 export function mount(el) {
-  const SETTINGS = { ...DEFAULTS, ...OVERRIDES[el.dataset.src.split('/').pop()] };
+  const SETTINGS = { ...LOOK, ...OVERRIDES[el.dataset.src.split('/').pop()] };
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = SETTINGS.toneMapping;
-  renderer.toneMappingExposure = SETTINGS.exposure;
-  renderer.shadowMap.enabled = SETTINGS.shadowDarkness > 0;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = SETTINGS.ambientFill;
-
-  const keyLight = new THREE.DirectionalLight(0xffffff, SETTINGS.keyLightIntensity);
-  keyLight.position.set(5, 10, 7);
-  keyLight.castShadow = SETTINGS.shadowDarkness > 0;
-  keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.normalBias = 0.02;
-  keyLight.shadow.intensity = SETTINGS.shadowDarkness;
-  scene.add(keyLight);
-
-  const backLight = new THREE.DirectionalLight(0xffffff, SETTINGS.backLightIntensity);
-  backLight.position.set(-5, -2, -5);
-  scene.add(backLight);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x999999, SETTINGS.skyLight * Math.PI));
 
   const camera = new THREE.PerspectiveCamera(35, 1.6, 0.01, 1000);
+  const headLight = new THREE.DirectionalLight(0xffffff, SETTINGS.headLight * Math.PI);
+  headLight.position.set(0.35, 0.5, 1);
+  camera.add(headLight, headLight.target);   // direction stays fixed relative to the view
+  scene.add(camera);
   const controls = new OrbitControls(camera, renderer.domElement);
   // The wheel scrolls the page until the visitor clicks inside the model
   controls.enableZoom = false;
@@ -122,36 +86,24 @@ export function mount(el) {
     });
 
     model.traverse(child => {
-      if (child.isMesh && child.material) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-
-        // Add subtle CAD edge outlines
-        if (SETTINGS.edgeOpacity > 0 && child.geometry) {
-          const edges = new THREE.EdgesGeometry(child.geometry, SETTINGS.edgeAngleThreshold);
-          const line = new THREE.LineSegments(edges, edgeMaterial);
-          child.add(line);
-        }
-
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        for (const mat of materials) {
-          if (updatedMaterials.has(mat)) continue;
-          updatedMaterials.add(mat);
-
-          mat.roughness = SETTINGS.roughness;
-          mat.metalness = SETTINGS.metalness;
-
-          if (mat.color) {
-            const hsl = {};
-            mat.color.getHSL(hsl);
-            mat.color.setHSL(
-              hsl.h,
-              Math.min(hsl.s * SETTINGS.saturationBoost, 1.0),
-              Math.min(hsl.l * SETTINGS.brightnessScale, 1.0)
-            );
-            const swap = Object.entries(SETTINGS.recolor || {}).find(([name]) => mat.name.includes(name));
-            if (swap) { mat.color.set(swap[1]); mat.roughness = 0.9; }
-          }
+      if (!child.isMesh) return;
+      const edges = new THREE.EdgesGeometry(child.geometry, SETTINGS.edgeAngle);
+      child.add(new THREE.LineSegments(edges, edgeMaterial));
+      for (const mat of [].concat(child.material)) {
+        if (updatedMaterials.has(mat)) continue;
+        updatedMaterials.add(mat);
+        // SolidWorks keeps the colour of tinted clear plastic (LEDs) separately
+        const tint = mat.transmission > 0 && mat.attenuationColor;
+        const tinted = tint && Math.min(tint.r, tint.g, tint.b) < 0.9;
+        if (tinted) mat.color.copy(tint);
+        // These Onshape and SolidWorks exports store screen (sRGB) values where glTF expects linear ones
+        mat.color.convertSRGBToLinear();
+        mat.roughness = SETTINGS.roughness;
+        mat.metalness = 0;
+        if (mat.transmission > 0) {   // clear plastics: plain transparency is more predictable
+          mat.opacity = tinted ? 0.9 : 1 - 0.6 * mat.transmission;
+          mat.transparent = true;
+          mat.transmission = 0;
         }
       }
     });
@@ -160,20 +112,6 @@ export function mount(el) {
     scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
-
-    // Fit shadow camera bounds tightly around the model so shadows are sharp at any CAD scale
-    keyLight.position.copy(center).add(new THREE.Vector3(5, 10, 7).normalize().multiplyScalar(size * 2));
-    keyLight.target.position.copy(center);
-    scene.add(keyLight.target);
-
-    const d = size * 0.8;
-    keyLight.shadow.camera.left = -d;
-    keyLight.shadow.camera.right = d;
-    keyLight.shadow.camera.top = d;
-    keyLight.shadow.camera.bottom = -d;
-    keyLight.shadow.camera.near = size * 0.1;
-    keyLight.shadow.camera.far = size * 5;
-    keyLight.shadow.camera.updateProjectionMatrix();
 
     camera.position.set(1, 0.7, 1).normalize().multiplyScalar(size * 1.8).add(center);
     camera.near = size / 100;
