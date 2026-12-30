@@ -3,9 +3,9 @@ title: Desktop metal 3D printer
 summary: Electrochemical metal printer, built from scratch
 thumbnail: thumb.jpg
 ---
-# Desktop metal 3D printer
+## Desktop metal 3D printer
 
-A proof of concept that prints copper with electricity instead of high-power lasers, at room temperature. I built it from scratch over about eight months of my gap year, teaching myself the mechanics, electronics and software. Nicknamed nasir-mk-I.
+A proof of concept metal printer that prints copper with electricity instead of high-power lasers, at room temperature. I built it from scratch over about eight months of my gap year, teaching myself the mechanics, electronics and software. Nicknamed nasir-mk-I after the infamous Sumerian copper merchant Ea-nāṣir.
 
 ![The mirror-finished build plate reflecting the printhead](hero.jpg "width=70% center")
 
@@ -51,7 +51,7 @@ The firmware steps through layer maps, and a live dashboard shows active pixels,
 
 ## Results
 
-The test object was a 16-layer spiral tower, with one pixel switched off each layer. It grew pillars of different heights, with rough branching tips and a thin film between them.
+The test object was a 16-layer spiral tower, with one pixel switched off each layer. It grew pillars of different heights, with rough denritic tips and a thin film between them. They resemble 3d gaussian-like bell shapes, centered at each printhead pixel. 
 
 :::columns
 ![The build plate after printing](plate.jpg)
@@ -61,4 +61,4 @@ The test object was a 16-layer spiral tower, with one pixel switched off each la
 
 ## What I’d change
 
-The printhead comes first: a finer, hexagonally packed array, made with microSLA or bundled enameled wire.
+Most of the components of the printer worked fine. The printhead was the most difficult manufacturing challenge by far, and its crude proof-of-concept wasn't able to produce the part to any useful level of resemblance. The path forward is clear: the pixels need to be closer together, and having them smaller would allow for detailed prints. I consider trying a finer, hexagonally packed array, held together with a tiny microSLA print, or a bundle of pre-enameled wire. This would hopefully allow these sparse 'gaussian' peaks to converge together and form a flatter surface, which would be the first step to actually developing the machine to be able to print several layers. The seal between the printhead and build plate also needs to be improved; the lack of which was likely responsible for the thin film at the bottom of the print plate which 'stole' a lot of the copper from the peaks.

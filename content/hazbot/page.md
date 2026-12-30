@@ -3,11 +3,9 @@ title: HAZBot
 summary: Autonomous course robot · 129/135, top freshman score
 thumbnail: thumb.jpg
 ---
-# HAZBot: autonomous hazard-course robot
+## HAZBot: autonomous hazard-course robot
 
-Our ENGR 112 team scored **129/135, the highest in the freshman class**, and our instructor asked to keep the robot for display in the engineering building.
-
-**My role:** mechanical design, SolidWorks modeling, wiring and assembly. Teammates contributed to the code.
+**My role:** mechanical design, SolidWorks modeling, wiring and assembly.
 
 <!-- Video: replace this comment with a line containing @youtube and your link -->
 
@@ -39,7 +37,7 @@ The rollers are TPU with a fuzzy-skin texture for grip. The thin shells are PLA 
 
 ## Mechanical design
 
-The flat chassis has a forked rear for the omniwheel and captive nut pockets. The motor mounts are separate parts, so their layer lines resist splitting, and use heat-set inserts where nuts would not fit.
+The flat chassis has a forked rear for the omniwheel and captive nut pockets. The motor mounts were printed as separate parts, so their layer lines resist splitting. We used M3 heat-set inserts where nuts would not fit in the tight chassis frame.
 
 :::gallery
 ![Early CAD layout](early-cad.jpg)
@@ -72,3 +70,7 @@ I tested every component on a breadboard first, then replaced the jumpers with 2
 ![Obstacle detection](obstacle.jpg)
 ![Heat zone](heat.jpg)
 :::
+
+## Reflection
+
+In the final course assessment, our bot performed quite well. I had to pick up and re-align the robot twice when it diverged from the path too much. Thankfully, this was our only penalty and cost us a mere 6 points, resulting in a final score of 129/135, the highest in the freshman class. Our professor liked the design and asked to keep the robot for display in the engineering building.
