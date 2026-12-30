@@ -78,6 +78,24 @@ function prepare(html, base) {
   return t.content;
 }
 
+// Click an image to enlarge it; click outside it or press Escape to close
+const lightbox = document.body.appendChild(document.createElement('dialog'));
+lightbox.className = 'lightbox';
+lightbox.setAttribute('aria-label', 'Enlarged image');
+lightbox.innerHTML = '<button type="button" aria-label="Close">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+lightbox.onclick = e => { if (e.target.tagName !== 'IMG') lightbox.close(); };
+function enlarge(img) {
+  const big = lightbox.querySelector('img');
+  big.src = img.src;
+  big.alt = img.alt;
+  lightbox.querySelector('figcaption').textContent = img.alt;
+  lightbox.showModal();
+}
+main.addEventListener('click', e => { if (e.target.matches('figure img')) enlarge(e.target); });
+main.addEventListener('keydown', e => {
+  if (e.target.matches('figure img') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enlarge(e.target); }
+});
+
 let visit = 0;
 async function show() {
   const mine = ++visit;
@@ -88,6 +106,8 @@ async function show() {
     document.title = meta.title || name;
     main.replaceChildren(prepare(render(body), `content/${name}/`));
     scrollTo(0, 0);
+    if (lightbox.open) lightbox.close();
+    main.querySelectorAll('figure img').forEach(img => { img.tabIndex = 0; img.setAttribute('role', 'button'); });
     main.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
     for (const grid of main.querySelectorAll('[data-cards]'))
       for (const slug of grid.dataset.cards.split(',')) {

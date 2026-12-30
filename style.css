@@ -40,8 +40,8 @@ nav { max-width:68rem; border:0; }
 .grid[data-cards] { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:2rem 1.5rem; margin-top:2.5rem; }
 .tile { aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:linear-gradient(135deg, var(--accent), var(--copper)); transition:transform .2s; }
 .card .tile img { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; border-radius:0; }
-.card .tile.contain { background:#fff; }
-.card .tile.contain img { object-fit:contain; box-sizing:border-box; padding:12%; }
+.card .tile.contain { background:#646464; }   /* matches the grey in vatn.jpg */
+.card .tile.contain img { object-fit:contain; box-sizing:border-box; padding:0 10%; }
 .card:hover .tile, .card:focus-visible .tile { transform:translateY(-4px); }
 .card h3 { font-size:1.4rem; }
 @media (max-width:40rem) { .grid[data-cards] { grid-template-columns:1fr; } }
@@ -56,3 +56,15 @@ nav { max-width:68rem; border:0; }
 .view3d { position:relative; padding:0; overflow:hidden; }
 .view3d img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; }
 .view3d span { position:relative; display:inline-block; padding:.4rem 1.2rem; border:1px solid var(--accent); border-radius:2rem; background:var(--bg); }
+
+/* Enlarged images */
+main figure img { cursor:zoom-in; }
+.lightbox { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; color:#fff; cursor:zoom-out; }
+.lightbox::backdrop { background:rgb(0 0 0 / .92); }
+.lightbox[open] { display:grid; place-items:center; }
+.lightbox figure { margin:0; text-align:center; }
+.lightbox img { width:auto; max-width:94vw; max-height:86dvh; margin:auto; cursor:default; }
+.lightbox figcaption { margin-top:.6rem; font-size:1rem; }
+.lightbox button { position:absolute; top:.75rem; right:.75rem; width:2.75rem; height:2.75rem; border:0; border-radius:50%;
+  background:rgb(0 0 0 / .6); color:#fff; font-size:1.8rem; line-height:1; cursor:pointer; z-index:1; }
+body:has(.lightbox[open]) { overflow:hidden; }
