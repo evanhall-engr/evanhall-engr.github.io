@@ -106,8 +106,8 @@ async function show() {
       const button = el.appendChild(document.createElement('button'));
       button.type = 'button';
       button.className = 'view3d';
-      // Optional preview: "model.glb" uses "model-3d.jpg" from the same folder
-      const preview = el.dataset.src.replace(/\.gl(b|tf)$/i, '-3d.jpg');
+      // Optional preview: "model.glb" uses "model-3d.webp" from the same folder
+      const preview = el.dataset.src.replace(/\.gl(b|tf)$/i, '-3d.webp');
       button.innerHTML = `<img src="${preview}" alt="" loading="lazy" onerror="this.remove()"><span>View in 3D</span>`;
       const label = button.querySelector('span');
       button.onclick = async () => {
