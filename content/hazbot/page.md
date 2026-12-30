@@ -11,7 +11,7 @@ thumbnail: thumb.jpg
 
 ![The finished robot](built.jpg "width=50% center")
 
-# The challenge
+## The challenge
 
 Without an IMU, the robot had to follow a set course: turn at an obstacle, speed up through a high-temperature zone, detect a gas source, back out and reach the finish, signaling turns and status with LEDs and a buzzer.
 
@@ -51,6 +51,8 @@ The flat chassis has a forked rear for the omniwheel and captive nut pockets. Th
 ![Exploded view](exploded.jpg)
 ![Assembly & installing threaded inserts](heatsets.jpg)
 :::
+
+## 3D model
 
 @model hazbot.glb
 
