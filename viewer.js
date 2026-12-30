@@ -54,7 +54,7 @@ const OVERRIDES = {
       'HC-SR04': [0, 0.1, 0.25], 'Sensor Glasses': [0, 0.1, 0.4],
       'MotorWheelAssem': [0.35, 0, 0], 'Motor Mount': [0.18, 0, 0], 'LED 5mm-6': [0.15, 0, 0.15], 'LED 5mm-7': [0.15, 0, 0.15],
       'OMNIWHEEL': [0, 0, -0.3], 'NewBatteryBracket': [0, -0.4, 0], 'NewBattery-1': [0, -0.22, 0]
-    }, exposure: 0.35, saturationBoost: 0.9, roughness: 0.4, edgeOpacity: 1 },
+    }, exposure: 0.35, saturationBoost: 0.75, roughness: 0.4, edgeOpacity: 1 },
   'omniwheel.glb': {
     exposure: 0.3, saturationBoost: 1.2, roughness: 0.4, edgeOpacity: 1,
     mirrorAxis: 'y',        // y is the main axle; positive values spread away from the middle
