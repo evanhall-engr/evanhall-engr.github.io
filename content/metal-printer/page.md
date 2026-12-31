@@ -13,7 +13,7 @@ A proof of concept metal printer that prints copper with electricity instead of 
 
 I had always been annoyed that consumer 3D printing was almost entirely limited to plastics. I had already made copper-plated and electroformed prints using homemade graphite paint and electrolyte baths, and during my gap year I was introduced to SLA printing. Overnight, the two clicked together in my head, and I woke up with the idea of using anode pixels to deposit metal selectively.
 
-Every kind of 3D printing seemed to come down to controlling exactly where material goes. So I didn't set out to build a perfect copper printer. I set out to prove that copper could be deposited selectively.
+Every kind of 3D printing seemed to come down to controlling exactly where material goes. So I didn't set out to build a perfect copper printer. I set out prove that copper could be deposited selectively.
 
 I started with a single pixel, moving it around a copper plate like a 3D pen. Then I decided to build an array, knowing it would teach me a lot about embedded systems, integrated circuits and micro-scale engineering.
 

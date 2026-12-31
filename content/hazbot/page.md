@@ -1,11 +1,12 @@
 ---
 title: HAZBot
-summary: Autonomous course robot team project
+summary: Autonomous course robot · team project · 129/135, top freshman score
 thumbnail: thumb.jpg
 ---
 # HAZBot: autonomous hazard-course robot
 
-**Summary** This was a team project for JMU ENGR 112. I led mechanical design, SolidWorks modeling, wiring and assembly. Teammates contributed to code, course testing, and design ideas. We achieved a final score of 129/135, the highest in the freshman class.
+**Summary** 
+This was a team project for JMU ENGR 112. I led mechanical design, SolidWorks modeling, wiring and assembly. Teammates contributed to code, course testing, and design ideas. We achieved a final score of 129/135, the highest in the freshman class.
 
 <!-- Video: replace this comment with a line containing @youtube and your link -->
 
